@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ML artifacts (regenerate via scripts/run_pipeline.py)
+models/
+*.pt
+*.pth
+*.bin
+checkpoint-*/
+
+# Raw / intermediate data (not submission artifacts)
+data/raw_posts.csv
+data/raw_comments.csv
+data/labeling_audit.csv
+data/sample_raw.csv
+
+# Logs and duplicate result copies
+results/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,22 @@
+You are classifying r/nba posts into exactly one label.
+
+Labels (pick exactly one):
+
+- analysis: A structured argument using specific, verifiable evidence (stats, film, historical comparison, tactical observation). The evidence would support the claim even if you removed opinion framing.
+
+- hot_take: A bold, confident opinion stated without real argument. May include cherry-picked or decorative stats, provocative framing, or "unpopular opinion" energy without building a case.
+
+- reaction: An immediate emotional response to a specific event or moment. Little to no argument — expressing a feeling, meme energy, or in-the-moment judgment.
+
+Decision rules for borderline cases:
+- One cherry-picked stat with accusatory framing and no argument chain → hot_take
+- Post anchored to tonight's specific game/moment and venting → reaction
+- Generalized provocative claim without game anchor → hot_take
+- Sarcastic mockery without genuine persuasion → reaction
+
+Post to classify:
+"""
+{TEXT}
+"""
+
+Respond with ONLY the label name: analysis, hot_take, or reaction. No explanation.
