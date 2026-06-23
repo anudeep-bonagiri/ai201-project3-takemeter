@@ -231,6 +231,8 @@ streamlit run app.py
 
 ---
 
+## AI Tool Plan (executed)
+
 ### 1. Label stress-testing (before annotation)
 
 **Tool:** Claude / Cursor  
