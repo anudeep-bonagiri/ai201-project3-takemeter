@@ -2,6 +2,15 @@
 
 Fine-tuned **DistilBERT** classifier that labels r/nba posts as **analysis**, **hot_take**, or **reaction**.
 
+**All 4 stretch features completed (+4 bonus pts)**
+
+| Stretch feature | Status | Evidence |
+|-----------------|--------|----------|
+| Inter-annotator reliability | ✅ | κ = 0.779, 85.7% agreement on 35 posts — `data/iaa_second_labels.csv` |
+| Confidence calibration | ✅ | Bin analysis below — `calibration.png`, `evaluation_results.json` |
+| Error pattern analysis | ✅ | hot_take→analysis cluster (3/7 errors) — README + `evaluation_results.json` |
+| Deployed interface | ✅ | `app.py` — `streamlit run app.py` |
+
 | Metric | Fine-tuned | Baseline (zero-shot) |
 |--------|------------|----------------------|
 | **Accuracy** | 78.1% | 40.6% |
@@ -180,16 +189,26 @@ Baseline never predicted `reaction` — it collapsed to analysis/hot_take hypoth
 
 ## Stretch Features
 
+> Full write-up also in [`planning.md`](planning.md#stretch-features-all-4-completed).
+
 ### Inter-annotator reliability (+1)
 
-35 posts independently labeled by a second annotator (careful manual review).
+35 posts independently labeled by a second annotator (careful manual review). Data: `data/iaa_second_labels.csv`. Recompute: `python scripts/compute_iaa.py`.
 
 | Metric | Value |
 |--------|-------|
 | Agreement | **85.7%** (30/35) |
 | Cohen's κ | **0.779** |
 
-**Disagreement themes:** Postgame quotes (hot_take vs. reaction), engagement prompts ("who are you rooting for"), and opinion posts with historical references (analysis vs. hot_take). See `data/iaa_second_labels.csv`.
+**Where we disagreed (5 posts):**
+
+| Post (truncated) | Annotator A | Annotator B | Theme |
+|------------------|-------------|-------------|-------|
+| Jokic "a lot of beer probably" quote | hot_take | reaction | Postgame quote vs bold take |
+| "Who are you rooting for to win it all?" | analysis | reaction | Engagement prompt vs argument |
+| "rondo was the goat..." | reaction | hot_take | Meme reaction vs bold claim |
+| "Jamal Murray full postgame conference..." | analysis | reaction | Link/title vs substantive post |
+| David Stern/Shaq fouls rant | analysis | hot_take | Historical ref + opinion framing |
 
 ### Confidence calibration (+1)
 
@@ -200,25 +219,36 @@ Baseline never predicted `reaction` — it collapsed to analysis/hot_take hypoth
 | 55–70% | 8 | 75.0% |
 | 70–85% | 1 | 100% |
 
-The model is **poorly calibrated**: most predictions fall below 55% confidence, yet the 0–40% bin has the highest accuracy (87.5%). The model is underconfident on many correct short posts. Accuracy only drops in the 40–55% band (57%), suggesting that band captures genuine borderline cases. A 90% confident prediction would be meaningful, but this model almost never outputs one on the test set.
+The model is **poorly calibrated**: most predictions fall below 55% confidence, yet the 0–40% bin has the highest accuracy (87.5%). The model is underconfident on many correct short posts. Accuracy only drops in the 40–55% band (57%), suggesting that band captures genuine borderline cases.
 
 ![Calibration](calibration.png)
 
 ### Error pattern analysis (+1)
 
-**Systematic pattern:** hot_take→analysis (3/7 errors) when posts name players or cite one stat without a multi-point argument. Secondary: reaction→hot_take (3/7) when venting uses comparative language ("not even CLOSE to...").
+**Systematic pattern (7 test errors):**
+
+| Error pair | Count | Pattern |
+|------------|-------|---------|
+| hot_take → analysis | 3 | Player names or one stat without reasoning chain |
+| reaction → hot_take | 3 | Venting with comparative critique ("not even CLOSE to...") |
+| reaction → analysis | 1 | Lone stat props a meme prediction |
+
+**Evidence:** "OKC was 19 games better... (Thunder in 5)" — reaction labeled analysis because model treats any stat as argument structure.
 
 ### Deployed interface (+1)
 
 ```bash
+git clone https://github.com/anudeep-bonagiri/ai201-project3-takemeter
 cd ai201-project3-takemeter
-source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/run_pipeline.py   # trains model (~1 min on MPS)
 streamlit run app.py
 ```
 
-Paste any r/nba post → see predicted label + confidence + probability breakdown.
+Paste any r/nba post → predicted label, confidence %, and per-class probability bars.
 
-> **Note:** Run `python scripts/run_pipeline.py` first to train the model (saved to `models/`). Model weights are gitignored due to size (~250MB).
+CLI demo (for video): `python scripts/demo.py`
 
 ---
 
@@ -260,4 +290,6 @@ Record 3–5 min showing:
 | `evaluation_results.json` | Full metrics JSON |
 | `confusion_matrix.png` | Confusion matrix image |
 | `scripts/run_pipeline.py` | Train + evaluate pipeline |
-| `app.py` | Streamlit classifier UI |
+| `app.py` | Streamlit classifier UI (stretch) |
+| `scripts/demo.py` | CLI demo for video (stretch) |
+| `scripts/compute_iaa.py` | Recompute inter-annotator agreement (stretch) |

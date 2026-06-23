@@ -162,19 +162,74 @@ An immediate emotional response to a specific event, player, or moment. Little t
 
 ---
 
-## Stretch Features (completed)
+## Stretch Features (all 4 completed)
 
-### Inter-annotator reliability
+### 1. Inter-annotator reliability (+1)
 
-See `data/iaa_second_labels.csv`. 35 posts, κ = 0.779, 85.7% agreement.
+**Method:** 35 posts sampled (seed=42) from `labeled_posts.csv`. Annotator A = primary heuristic + manual overrides. Annotator B = independent careful second-pass review. Stored in `data/iaa_second_labels.csv`.
 
-### Label stress-testing (completed)
+| Metric | Result |
+|--------|--------|
+| N | 35 |
+| Percent agreement | 85.7% (30/35) |
+| Cohen's κ | 0.779 |
 
-Tested 10 AI-generated boundary posts before annotation; tightened one-stat rule after 3 ambiguous cases.
+**Disagreement analysis:** 5 posts disagreed, clustered around three themes:
+1. **Quotes vs. reactions** — Jokic beer quote: A called hot_take (personality assertion), B called reaction (postgame moment).
+2. **Engagement prompts** — "Who are you rooting for?" framed as analysis by A (substantive playoff context) but reaction by B (community prompt, no argument).
+3. **Opinion framing** — Rondo GOAT meme and Stern/Shaq foul rant split across reaction/hot_take/analysis depending on whether annotator weighted tone vs. claim structure.
+
+### 2. Confidence calibration (+1)
+
+**Method:** Bucket fine-tuned model softmax max-probability on test set; compare to correctness per bin.
+
+| Bin | N | Accuracy |
+|-----|---|----------|
+| 0–40% | 16 | 87.5% |
+| 40–55% | 7 | 57.1% |
+| 55–70% | 8 | 75.0% |
+| 70–85% | 1 | 100% |
+
+**Finding:** Confidence is **not monotonic** with accuracy — the model is underconfident on many correct predictions (87.5% accuracy in the lowest bin). The 40–55% band is the danger zone (57% accuracy), suggesting mid-confidence scores do signal genuine ambiguity on this subjective task.
+
+**Artifact:** `calibration.png`, `evaluation_results.json` → `confidence_calibration`
+
+### 3. Error pattern analysis (+1)
+
+**Method:** Examined all 7 test-set errors; used Cursor to surface patterns, then manually verified against confusion matrix.
+
+| Pair | Count |
+|------|-------|
+| hot_take → analysis | 3 |
+| reaction → hot_take | 3 |
+| reaction → analysis | 1 |
+
+**Primary pattern:** Model treats **player mentions + any numeric content** as analysis, even when the post is an assertive opinion (hot_take) or in-the-moment vent (reaction).
+
+**Secondary pattern:** Reaction posts with **comparative language** ("not even CLOSE to McDaniels") get pulled toward hot_take.
+
+**Evidence posts:** See `evaluation_results.json` → `error_patterns.evidence_examples`
+
+### 4. Deployed interface (+1)
+
+**Implementation:** `app.py` — Streamlit UI loading fine-tuned DistilBERT from `models/distilbert-takemeter/`.
+
+**Features:**
+- Text input for any new post
+- Predicted label with color-coded display
+- Confidence score and per-class probability bars
+- Built-in example selector for demo
+
+**Run:**
+```bash
+pip install -r requirements.txt
+python scripts/run_pipeline.py   # if models/ not present
+streamlit run app.py
+```
+
+**CLI demo:** `python scripts/demo.py` — prints 5 classifications with correct/incorrect markers for video recording.
 
 ---
-
-## AI Tool Plan (executed)
 
 ### 1. Label stress-testing (before annotation)
 
